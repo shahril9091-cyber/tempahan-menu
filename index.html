@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MenuKita — Sistem Tempahan Menu Makanan</title>
+<meta name="description" content="Sistem tempahan menu makanan dalam talian. Pelanggan pilih menu, tempah dan bayar dari telefon. Hubungi 014-511 8184.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#ef233c; --orange:#ff7a00; --purple:#7b2ff7; --blue:#2563eb;
+    --warm:linear-gradient(135deg,#ef233c 0%,#ff5e3a 45%,#ff9f1c 100%);
+    --cool:linear-gradient(135deg,#7b2ff7 0%,#4f46e5 50%,#2563eb 100%);
+    --ink:#1a1423; --muted:#6b6375; --bg:#fffaf6; --card:#ffffff;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1180px,92%);margin:0 auto}
+
+  /* image fallback */
+  .ph{background:var(--warm)}
+  .ph.cool{background:var(--cool)}
+
+  /* NAV */
+  nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:.3s}
+  nav.scrolled{background:rgba(255,250,246,.9);backdrop-filter:blur(14px);box-shadow:0 4px 24px rgba(26,20,35,.08)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:76px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;color:#fff;transition:.3s}
+  nav.scrolled .logo{color:var(--ink)}
+  .logo-mark{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+  .logo-mark svg{width:22px;height:22px}
+  .nav-links{display:flex;gap:30px;font-weight:600;font-size:.95rem;color:rgba(255,255,255,.9)}
+  nav.scrolled .nav-links{color:var(--muted)}
+  .nav-links a:hover{color:#fff}
+  nav.scrolled .nav-links a:hover{color:var(--red)}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:700;font-size:1rem;border:0;cursor:pointer;transition:transform .2s, box-shadow .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn svg{width:20px;height:20px}
+  .btn-white{background:#fff;color:var(--red);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+  .btn-warm{background:var(--warm);color:#fff;box-shadow:0 12px 30px rgba(239,35,60,.35)}
+  .btn-sm{padding:10px 20px;font-size:.9rem}
+  nav .btn-sm{background:#fff;color:var(--red)}
+  nav.scrolled .btn-sm{background:var(--warm);color:#fff}
+
+  /* HERO */
+  .hero{position:relative;background:var(--warm);color:#fff;padding:150px 0 110px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1800&q=70') center/cover;opacity:.16;mix-blend-mode:luminosity}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+  .blob.b1{width:420px;height:420px;background:#7b2ff7;top:-120px;right:-80px}
+  .blob.b2{width:340px;height:340px;background:#ffd166;bottom:-140px;left:-60px;opacity:.4}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:7px 16px;border-radius:999px;font-size:.85rem;font-weight:600;margin-bottom:22px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 4px rgba(124,252,154,.3);animation:pulse 1.8s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(124,252,154,0)}}
+  h1{font-size:clamp(2.4rem,5vw,3.9rem);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#fff3b0,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:1.15rem;margin:22px 0 34px;max-width:520px;color:rgba(255,255,255,.92)}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+  .hero-meta{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap}
+  .hero-meta div{font-size:.88rem;color:rgba(255,255,255,.85)}
+  .hero-meta b{display:block;font-size:1.6rem;color:#fff}
+
+  /* phone mockup */
+  .stage{position:relative;height:600px}
+  .phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:290px;height:590px;background:#120d18;border-radius:44px;padding:12px;box-shadow:0 40px 80px rgba(40,0,20,.45);z-index:3}
+  .screen{width:100%;height:100%;background:#fff;border-radius:34px;overflow:hidden;color:var(--ink);position:relative}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:90px;height:24px;background:#120d18;border-radius:20px;z-index:4}
+  .s-head{background:var(--warm);color:#fff;padding:44px 16px 16px}
+  .s-head small{opacity:.85;font-size:.7rem}
+  .s-head h4{font-size:1rem}
+  .s-search{margin-top:10px;background:rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;font-size:.72rem}
+  .s-cats{display:flex;gap:6px;padding:12px 14px 4px}
+  .s-cats span{font-size:.65rem;padding:5px 10px;border-radius:999px;background:#f3eef7;font-weight:600}
+  .s-cats span.on{background:var(--cool);color:#fff}
+  .s-item{display:flex;gap:10px;align-items:center;margin:8px 14px;padding:8px;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(26,20,35,.07)}
+  .s-item img,.s-item .ph{width:54px;height:54px;border-radius:10px;object-fit:cover;flex-shrink:0}
+  .s-item div{flex:1;font-size:.72rem}
+  .s-item b{display:block;font-size:.78rem}
+  .s-item em{font-style:normal;color:var(--red);font-weight:700}
+  .s-add{width:26px;height:26px;border-radius:8px;background:var(--warm);color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+  .s-cart{position:absolute;left:12px;right:12px;bottom:14px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:.75rem}
+  .s-cart b{background:var(--warm);padding:6px 12px;border-radius:10px}
+  .float{position:absolute;background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px rgba(40,0,20,.25);display:flex;align-items:center;gap:10px;font-size:.82rem;z-index:5;animation:bob 4s ease-in-out infinite}
+  .float b{display:block;font-size:.9rem}
+  .float .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1rem}
+  .f1{top:70px;left:-10px}
+  .f2{bottom:90px;right:-10px;animation-delay:1.5s}
+  .f1 .ic{background:#22c55e}
+  .f2 .ic{background:var(--cool)}
+  @keyframes bob{50%{transform:translateY(-10px)}}
+  .dish{position:absolute;width:190px;height:190px;border-radius:50%;object-fit:cover;border:6px solid rgba(255,255,255,.9);box-shadow:0 20px 50px rgba(0,0,0,.3);z-index:2}
+  .d1{right:-30px;top:30px}
+  .d2{left:-20px;bottom:30px;width:160px;height:160px}
+
+  /* SECTIONS */
+  section{padding:100px 0}
+  .eyebrow{display:inline-block;font-weight:700;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;background:var(--warm);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
+  .eyebrow.cool{background:var(--cool);-webkit-background-clip:text;background-clip:text}
+  h2{font-size:clamp(1.9rem,3.6vw,2.7rem);line-height:1.15;letter-spacing:-.02em;font-weight:800}
+  .sec-head{max-width:640px;margin-bottom:54px}
+  .sec-head p{color:var(--muted);margin-top:14px;font-size:1.05rem}
+  .center{text-align:center;margin-left:auto;margin-right:auto}
+
+  /* MENU GALLERY */
+  .menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .dish-card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 30px rgba(26,20,35,.07);transition:.3s}
+  .dish-card:hover{transform:translateY(-6px);box-shadow:0 20px 44px rgba(239,35,60,.16)}
+  .dish-card .img{height:200px;position:relative;overflow:hidden}
+  .dish-card img{width:100%;height:100%;object-fit:cover;transition:.5s}
+  .dish-card:hover img{transform:scale(1.07)}
+  .tag{position:absolute;top:14px;left:14px;background:#fff;font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:999px;color:var(--red)}
+  .tag.cool{background:var(--cool);color:#fff}
+  .dish-card .body{padding:18px 20px 20px}
+  .dish-card h3{font-size:1.08rem}
+  .dish-card p{color:var(--muted);font-size:.88rem;margin:4px 0 14px}
+  .row{display:flex;justify-content:space-between;align-items:center}
+  .price{font-weight:800;font-size:1.15rem;color:var(--red)}
+  .add{width:38px;height:38px;border-radius:12px;background:var(--warm);color:#fff;font-size:1.3rem;display:grid;place-items:center;font-weight:700}
+  .menu-grid .wide{grid-column:span 2}
+  .menu-grid .wide .img{height:200px}
+
+  /* STEPS */
+  .steps-sec{background:#fff}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:s}
+  .step{position:relative;padding:30px 24px;border-radius:var(--radius);background:var(--bg);border:1px solid #f4e6dc}
+  .step .num{width:52px;height:52px;border-radius:16px;background:var(--warm);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem;margin-bottom:18px;box-shadow:0 10px 24px rgba(239,35,60,.3)}
+  .step:nth-child(even) .num{background:var(--cool);box-shadow:0 10px 24px rgba(79,70,229,.3)}
+  .step h3{font-size:1.1rem;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:.92rem}
+
+  /* FEATURES (cool) */
+  .features{background:var(--cool);color:#fff;position:relative;overflow:hidden}
+  .features::after{content:"";position:absolute;width:500px;height:500px;border-radius:50%;background:#ff5e3a;filter:blur(120px);opacity:.35;right:-150px;bottom:-200px}
+  .feat-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .feat-img{border-radius:28px;overflow:hidden;height:520px;box-shadow:0 30px 70px rgba(10,0,40,.4);position:relative}
+  .feat-img img{width:100%;height:100%;object-fit:cover}
+  .feat-badge{position:absolute;left:22px;bottom:22px;right:22px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+  .feat-badge .ic{width:44px;height:44px;border-radius:14px;background:var(--warm);display:grid;place-items:center;color:#fff;flex-shrink:0}
+  .feat-badge small{color:var(--muted)}
+  .features h2{color:#fff}
+  .features .sec-head p{color:rgba(255,255,255,.8)}
+  .feat-list{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .feat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:20px}
+  .feat .ic{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;margin-bottom:12px}
+  .feat .ic svg{width:22px;height:22px;stroke:var(--purple)}
+  .feat h3{font-size:1rem;margin-bottom:4px}
+  .feat p{font-size:.86rem;color:rgba(255,255,255,.8)}
+
+  /* STRIP */
+  .strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:0}
+  .strip img,.strip .ph{width:100%;height:220px;object-fit:cover;border-radius:18px}
+
+  /* CTA */
+  .cta-box{background:var(--warm);border-radius:34px;padding:70px 60px;color:#fff;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+  .cta-box::before{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:#7b2ff7;filter:blur(90px);opacity:.5;top:-150px;right:-100px}
+  .cta-box > *{position:relative}
+  .cta-box h2{color:#fff}
+  .cta-box p{margin:14px 0 30px;color:rgba(255,255,255,.9);font-size:1.08rem}
+  .cta-actions{display:flex;gap:14px;flex-wrap:wrap}
+  .phone-card{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:24px;padding:30px;text-align:center;backdrop-filter:blur(6px)}
+  .phone-card small{opacity:.85;letter-spacing:.1em;text-transform:uppercase;font-weight:600;font-size:.78rem}
+  .phone-card a{display:block;font-size:2.1rem;font-weight:800;margin:8px 0 6px;letter-spacing:.02em}
+  .phone-card span{font-size:.88rem;opacity:.9}
+
+  footer{padding:40px 0;color:var(--muted);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .foot .logo{color:var(--ink);font-size:1.1rem}
+  .foot .logo-mark{background:var(--warm)}
+  .foot .logo-mark svg path{fill:#fff}
+
+  /* WhatsApp float */
+  .wa{position:fixed;right:22px;bottom:22px;z-index:60;width:62px;height:62px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 30px rgba(37,211,102,.45);animation:bob 3s ease-in-out infinite}
+  .wa svg{width:32px;height:32px;fill:#fff}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(28px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:980px){
+    .hero-grid,.feat-grid,.cta-box{grid-template-columns:1fr}
+    .stage{height:560px;margin-top:20px}
+    .menu-grid,.steps{grid-template-columns:repeat(2,1fr)}
+    .strip{grid-template-columns:repeat(3,1fr)}
+    .strip > :nth-child(n+4){display:none}
+    .nav-links{display:none}
+    .feat-img{height:380px}
+  }
+  @media (max-width:600px){
+    section{padding:72px 0}
+    .hero{padding:120px 0 80px}
+    .menu-grid,.steps,.feat-list{grid-template-columns:1fr}
+    .menu-grid .wide{grid-column:auto}
+    .dish{display:none}
+    .f1{left:0}.f2{right:0}
+    .cta-box{padding:44px 26px}
+    .phone-card a{font-size:1.7rem}
+    .strip{grid-template-columns:1fr 1fr}
+    .strip > :nth-child(n+3){display:none}
+    nav .btn-sm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="#" class="logo">
+      <span class="logo-mark"><svg viewBox="0 0 24 24"><path fill="#ef233c" d="M11 2v7a2 2 0 0 1-2 2v11H7V11a2 2 0 0 1-2-2V2h1.5v6h1V2h1v6h1V2H11zm6 0c1.7 0 3 2 3 5s-1.3 4.5-2 5v10h-2V2h1z"/></svg></span>
+      MenuKita
+    </a>
+    <div class="nav-links">
+      <a href="#menu">Menu</a>
+      <a href="#cara">Cara Tempah</a>
+      <a href="#ciri">Ciri Sistem</a>
+      <a href="#hubungi">Hubungi</a>
+    </div>
+    <a class="btn btn-sm wa-link" href="#">Tempah Sekarang</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <span class="blob b1"></span><span class="blob b2"></span>
+  <div class="wrap hero-grid">
+    <div class="rv">
+      <span class="pill"><span class="dot"></span> Sedia terima tempahan hari ini</span>
+      <h1>Tempah makanan kegemaran <span>dalam beberapa ketikan.</span></h1>
+      <p class="lead">MenuKita ialah sistem tempahan menu makanan dalam talian. Pelanggan lihat menu bergambar, pilih kuantiti dan hantar pesanan terus ke dapur. Tiada lagi salah catat, tiada lagi barisan panjang.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white wa-link" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+          Tempah via WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="#menu">Lihat Menu</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>24/7</b>Tempahan dalam talian</div>
+        <div><b>&lt; 1 min</b>Masa membuat pesanan</div>
+        <div><b>QR</b>Imbas di meja</div>
+      </div>
+    </div>
+
+    <div class="stage rv">
+      <img class="dish d1" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80" alt="Nasi goreng" onerror="this.classList.add('ph');this.removeAttribute('src')">
+      <img class="dish d2" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=500&q=80" alt="Sate bakar" onerror="this.classList.add('ph');this.removeAttribute('src')">
+
+      <div class="phone">
+        <div class="screen">
+          <span class="notch"></span>
+          <div class="s-head">
+            <small>Selamat datang 👋</small>
+            <h4>Apa nak makan hari ini?</h4>
+            <div class="s-search">🔍 Cari nasi, mee, minuman…</div>
+          </div>
+          <div class="s-cats"><span class="on">Popular</span><span>Nasi</span><span>Minuman</span><span>Pencuci</span></div>
+          <div class="s-item">
+            <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=160&q=70" alt="" onerror="this.classList.add('ph');this.removeAttribute('src')">
+            <div><b>Nasi Goreng Kampung</b>Telur mata, keropok<br><em>RM 8.50</em></div><span class="s-add">+</span>
+          </div>
+          <div class="s-item">
+            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=160&q=70" alt="" onerror="this.classList.add('ph');this.removeAttribute('src')">
+            <div><b>Sate Ayam (10 cucuk)</b>Kuah kacang, nasi impit<br><em>RM 12.00</em></div><span class="s-add">+</span>
+          </div>
+          <div class="s-item">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=160&q=70" alt="" onerror="this.classList.add('ph');this.removeAttribute('src')">
+            <div><b>Bowl Sihat</b>Sayur segar, ayam panggang<br><em>RM 13.90</em></div><span class="s-add">+</span>
+          </div>
+          <div class="s-cart"><span>3 item · RM 34.40</span><b>Hantar Pesanan</b></div>
+        </div>
+      </div>
+
+      <div class="float f1"><span class="ic">✓</span><div><b>Pesanan #1042 diterima</b>Dapur sedang menyediakan</div></div>
+      <div class="float f2"><span class="ic">⏱</span><div><b>Siap dalam 15 minit</b>Notifikasi dihantar</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="menu">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Menu bergambar</span>
+      <h2>Pelanggan nampak apa yang mereka pesan</h2>
+      <p>Setiap hidangan dipaparkan dengan gambar, harga dan penerangan ringkas. Bila gambar jelas, pelanggan lebih yakin dan pesanan lebih cepat.</p>
+    </div>
+    <div class="menu-grid">
+      <article class="dish-card wide rv">
+        <div class="img"><span class="tag">🔥 Paling laris</span><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=75" alt="Set hidangan istimewa" onerror="this.parentNode.classList.add('ph');this.remove()"></div>
+        <div class="body"><h3>Set Hidangan Istimewa</h3><p>Pilihan chef untuk 2 orang, lengkap dengan minuman.</p><div class="row"><span class="price">RM 28.00</span><span class="add">+</span></div></div>
+      </article>
+      <article class="dish-card rv">
+        <div class="img"><img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=75" alt="Nasi goreng kampung" onerror="this.parentNode.classList.add('ph');this.remove()"></div>
+        <div class="body"><h3>Nasi Goreng Kampung</h3><p>Ikan bilis, kangkung, telur mata.</p><div class="row"><span class="price">RM 8.50</span><span class="add">+</span></div></div>
+      </article>
+      <article class="dish-card rv">
+        <div class="img"><span class="tag cool">Baharu</span><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=75" alt="Sate ayam" onerror="this.parentNode.classList.add('ph');this.remove()"></div>
+        <div class="body"><h3>Sate Ayam Bakar</h3><p>10 cucuk, kuah kacang pekat.</p><div class="row"><span class="price">RM 12.00</span><span class="add">+</span></div></div>
+      </article>
+      <article class="dish-card rv">
+        <div class="img"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=75" alt="Bowl sihat" onerror="this.parentNode.classList.add('ph');this.remove()"></div>
+        <div class="body"><h3>Bowl Sihat</h3><p>Sayur segar, ayam panggang, bijan.</p><div class="row"><span class="price">RM 13.90</span><span class="add">+</span></div></div>
+      </article>
+      <article class="dish-card rv">
+        <div class="img"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=75" alt="Pizza" onerror="this.parentNode.classList.add('ph');this.remove()"></div>
+        <div class="body"><h3>Pizza Ayam Pedas</h3><p>Saiz sederhana, keju berganda.</p><div class="row"><span class="price">RM 22.00</span><span class="add">+</span></div></div>
+      </article>
+      <article class="dish-card wide rv">
+        <div class="img"><span class="tag">Pencuci mulut</span><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=900&q=75" alt="Pancake" onerror="this.parentNode.classList.add('ph');this.remove()"></div>
+        <div class="body"><h3>Pancake Madu &amp; Beri</h3><p>Tiga lapis lembut, sirap madu dan buah beri segar.</p><div class="row"><span class="price">RM 10.90</span><span class="add">+</span></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="cara" class="steps-sec">
+  <div class="wrap">
+    <div class="sec-head center rv" style="text-align:center">
+      <span class="eyebrow cool">Cara tempah</span>
+      <h2>Dari menu ke meja, tanpa kerumitan</h2>
+      <p>Pelanggan tak perlu muat turun apa-apa aplikasi. Buka pautan atau imbas kod QR, terus boleh pesan.</p>
+    </div>
+    <div class="steps">
+      <div class="step rv"><div class="num">1</div><h3>Imbas atau buka pautan</h3><p>Kod QR di meja, kaunter atau dikongsi melalui WhatsApp.</p></div>
+      <div class="step rv"><div class="num">2</div><h3>Pilih menu</h3><p>Tapis ikut kategori, tambah nota seperti "kurang pedas".</p></div>
+      <div class="step rv"><div class="num">3</div><h3>Hantar pesanan</h3><p>Pesanan masuk ke papan pemuka dapur serta-merta.</p></div>
+      <div class="step rv"><div class="num">4</div><h3>Ambil atau dihantar</h3><p>Pelanggan dimaklumkan bila makanan sudah siap.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ciri" class="features">
+  <div class="wrap feat-grid">
+    <div class="feat-img rv">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=75" alt="Ruang restoran" onerror="this.parentNode.classList.add('ph');this.remove()">
+      <div class="feat-badge">
+        <span class="ic">📋</span>
+        <div><b>Papan pemuka peniaga</b><br><small>Urus pesanan, menu dan stok dari satu skrin</small></div>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="sec-head" style="margin-bottom:34px">
+        <span class="eyebrow" style="background:linear-gradient(90deg,#ffd166,#ff9f1c);-webkit-background-clip:text;background-clip:text">Ciri sistem</span>
+        <h2>Dibina untuk kedai yang sibuk</h2>
+        <p>Sesuai untuk restoran, kafe, gerai, katering dan kantin. Peniaga kawal semuanya tanpa perlu pandai teknikal.</p>
+      </div>
+      <div class="feat-list">
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div><h3>Menu kod QR</h3><p>Setiap meja ada kod sendiri, nombor meja direkod automatik.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h3>Notifikasi segera</h3><p>Bunyi amaran bila pesanan baharu masuk ke dapur.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><h3>Bayaran fleksibel</h3><p>Tunai, DuitNow QR atau pindahan bank.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div><h3>Laporan jualan</h3><p>Lihat menu paling laris dan jualan harian, mingguan.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><h3>Kemas kini menu</h3><p>Tukar harga atau tandakan "habis" dalam beberapa saat.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>Mesra telefon</h3><p>Laju di mana-mana telefon, tiada aplikasi perlu dipasang.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-bottom:0">
+  <div class="wrap strip rv">
+    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=70" alt="" onerror="this.classList.add('ph');this.removeAttribute('src')">
+    <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=70" alt="" onerror="this.classList.add('ph','cool');this.removeAttribute('src')">
+    <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=500&q=70" alt="" onerror="this.classList.add('ph');this.removeAttribute('src')">
+    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=500&q=70" alt="" onerror="this.classList.add('ph','cool');this.removeAttribute('src')">
+    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=70" alt="" onerror="this.classList.add('ph');this.removeAttribute('src')">
+  </div>
+</section>
+
+<section id="hubungi">
+  <div class="wrap">
+    <div class="cta-box rv">
+      <div>
+        <h2>Nak sistem tempahan untuk kedai anda?</h2>
+        <p>Hubungi kami untuk demo percuma. Kami bantu masukkan menu, sediakan kod QR dan ajar cara guna sampai anda yakin.</p>
+        <div class="cta-actions">
+          <a class="btn btn-white wa-link" href="#">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+            WhatsApp Kami
+          </a>
+          <a class="btn btn-ghost" href="tel:+60145118184">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+            Telefon
+          </a>
+        </div>
+      </div>
+      <div class="phone-card">
+        <small>Talian tempahan &amp; pertanyaan</small>
+        <a class="wa-link" href="#">014-511 8184</a>
+        <span>WhatsApp atau panggilan terus</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a href="#" class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24"><path d="M11 2v7a2 2 0 0 1-2 2v11H7V11a2 2 0 0 1-2-2V2h1.5v6h1V2h1v6h1V2H11zm6 0c1.7 0 3 2 3 5s-1.3 4.5-2 5v10h-2V2h1z"/></svg></span>MenuKita</a>
+    <span>© <span id="yr"></span> MenuKita · Sistem Tempahan Menu Makanan · 014-511 8184</span>
+  </div>
+</footer>
+
+<a class="wa wa-link" href="#" aria-label="WhatsApp 014-511 8184">
+  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+</a>
+
+<script>
+  // Semua butang CTA terus ke WhatsApp 014-511 8184
+  const WA = 'https://wa.me/60145118184?text=' + encodeURIComponent('Assalamualaikum, saya berminat dengan sistem tempahan menu makanan MenuKita. Boleh saya dapatkan maklumat lanjut?');
+  document.querySelectorAll('.wa-link').forEach(a => { a.href = WA; a.target = '_blank'; a.rel = 'noopener'; });
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40), {passive:true});
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
